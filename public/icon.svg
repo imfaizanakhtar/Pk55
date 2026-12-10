@@ -1,0 +1,17 @@
+{
+  "name": "PK55.DEMO Gaming WebApp",
+  "short_name": "PK55.DEMO",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#03221e",
+  "theme_color": "#07443d",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
