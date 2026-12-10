@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#07443d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <title>PK55 — Mobile Gaming Portal</title>
+  <style>
+    :root { --bg-top:#07443d; --bg-mid:#042f2a; --bg-deep:#03221e; --card-dark:#073832; --border-teal:#126157; --gold:#f6c428; --cyan:#18e0b8; --red:#ef4444; --green:#4ade80; --muted:#9fd0c7; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:"Segoe UI",Tahoma,Arial,sans-serif; -webkit-tap-highlight-color:transparent; }
+    body { background:#021412; color:#fff; display:flex; justify-content:center; min-height:100vh; }
+    .phone-frame { width:100%; max-width:430px; min-height:100vh; background:linear-gradient(180deg,var(--bg-top) 0%,var(--bg-mid) 45%,var(--bg-deep) 100%); position:relative; padding-bottom:84px; overflow-x:hidden; box-shadow:0 0 40px rgba(0,0,0,.85); }
+    .toast { position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:100; background:rgba(3,38,34,.96); border:1px solid var(--gold); color:#fff; padding:10px 16px; border-radius:12px; font-size:13px; font-weight:700; display:none; max-width:380px; text-align:center; }
+    .toast.show { display:block; }
+    .download-bar { background:linear-gradient(90deg,#063d36,#0a4e45); padding:8px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px; border-bottom:1px solid rgba(255,255,255,.08); }
+    .dl-left { display:flex; align-items:center; gap:8px; }
+    .dl-badge { width:38px; height:38px; border-radius:50%; background:radial-gradient(circle,#18643a,#0a2d1a); border:2px solid var(--gold); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:8px; font-weight:900; color:var(--gold); line-height:1; }
+    .dl-info { direction:ltr; }
+    .dl-title { font-size:11px; font-weight:800; color:var(--gold); }
+    .dl-stars { color:#facc15; font-size:12px; }
+    .dl-actions { display:flex; align-items:center; gap:8px; }
+    .btn-dl { background:linear-gradient(180deg,#fde047,#eab308); color:#1f2937; border:none; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:800; cursor:pointer; }
+    .btn-close-dl { width:24px; height:24px; border-radius:50%; border:none; background:rgba(255,255,255,.16); color:#cbd5e1; cursor:pointer; }
+    .top-header { padding:10px 12px; display:flex; align-items:center; justify-content:space-between; }
+    .brand-logo { font-size:20px; font-weight:900; direction:ltr; background:linear-gradient(180deg,#fde047 0%,#f97316 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .wallet-group { display:flex; align-items:center; gap:8px; direction:ltr; }
+    .avatar { width:34px; height:34px; border-radius:50%; border:2px solid var(--gold); background:linear-gradient(135deg,#fb7185,#f59e0b); display:flex; align-items:center; justify-content:center; font-size:16px; cursor:pointer; }
+    .balance-pill { background:#032622; border:1px solid #16685d; border-radius:18px; padding:5px 12px; display:flex; align-items:center; gap:6px; font-size:13px; font-weight:800; color:var(--green); cursor:pointer; }
+    .btn-auth-top { background:linear-gradient(180deg,#fde047,#eab308); color:#111; border:none; padding:6px 12px; border-radius:16px; font-size:12px; font-weight:800; cursor:pointer; }
+    .marquee-box { margin:0 12px 10px; background:rgba(3,31,28,.85); border:1px solid #0e534a; border-radius:20px; padding:5px 12px; display:flex; align-items:center; gap:8px; overflow:hidden; }
+    .marquee-track { overflow:hidden; flex:1; }
+    .marquee-text { white-space:nowrap; font-size:12px; color:#fde68a; display:inline-block; animation:ticker 18s linear infinite; }
+    @keyframes ticker { 0%{transform:translateX(-100%);} 100%{transform:translateX(100%);} }
+    .banner-wrap { margin:0 12px 12px; position:relative; border-radius:14px; overflow:hidden; border:1px solid rgba(250,204,21,.4); }
+    .banner-slides { display:flex; transition:transform .4s ease; direction:ltr; }
+    .banner-slide { min-width:100%; height:136px; padding:14px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; direction:rtl; }
+    .slide-1 { background:radial-gradient(circle at top right,#f97316,#b91c1c 65%,#7f1d1d); }
+    .slide-2 { background:radial-gradient(circle at top left,#0ea5e9,#1d4ed8 65%,#1e1b4b); }
+    .slide-3 { background:radial-gradient(circle at center,#10b981,#047857 65%,#064e3b); }
+    .banner-brand { font-size:23px; font-weight:900; color:#fde047; direction:ltr; }
+    .banner-sub { font-size:14px; font-weight:700; color:#fff; margin-top:2px; }
+    .banner-dots { position:absolute; bottom:8px; left:50%; transform:translateX(-50%); display:flex; gap:5px; direction:ltr; }
+    .dot { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,.45); cursor:pointer; }
+    .dot.active { background:#fff; width:14px; border-radius:4px; }
+    .action-row { margin:0 12px 12px; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .action-btn { background:linear-gradient(180deg,#073e38,#032622); border:1px solid #146359; border-radius:12px; padding:11px 10px; display:flex; align-items:center; justify-content:center; gap:8px; color:#f8fafc; font-size:14px; font-weight:800; cursor:pointer; }
+    .cat-strip { display:flex; gap:8px; overflow-x:auto; padding:0 12px 12px; scrollbar-width:none; }
+    .cat-strip::-webkit-scrollbar { display:none; }
+    .cat-pill { background:#063832; border:1px solid #135f55; color:#d1fae5; padding:8px 14px; border-radius:10px; font-size:12px; font-weight:700; white-space:nowrap; cursor:pointer; }
+    .cat-pill.active { background:linear-gradient(180deg,#0d5c52,#073c35); border-color:var(--cyan); color:#fff; }
+    .section-head { padding:2px 12px 10px; display:flex; align-items:center; justify-content:space-between; }
+    .section-title { font-size:15px; font-weight:800; color:#ecfdf5; }
+    .view-all-btn { background:#063933; border:1px solid #16685d; color:var(--gold); font-size:11px; font-weight:700; padding:5px 10px; border-radius:8px; cursor:pointer; }
+    .game-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; padding:0 12px 16px; }
+    .game-card { position:relative; border-radius:12px; overflow:hidden; aspect-ratio:3/3.9; background:#052824; border:1px solid #17665c; cursor:pointer; display:flex; flex-direction:column; justify-content:flex-end; }
+    .game-art { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+    .fav-btn { position:absolute; top:6px; left:6px; z-index:3; width:24px; height:24px; border-radius:50%; border:none; background:rgba(0,0,0,.45); color:#fff; font-size:13px; cursor:pointer; }
+    .fav-btn.liked { color:#ef4444; }
+    .provider-tag { position:absolute; top:6px; right:6px; z-index:3; background:rgba(245,158,11,.92); color:#111; font-size:8px; font-weight:900; padding:2px 5px; border-radius:4px; direction:ltr; }
+    .game-footer { position:relative; z-index:2; background:linear-gradient(180deg,transparent,rgba(0,0,0,.88) 45%); padding:18px 6px 7px; text-align:center; direction:ltr; }
+    .game-title { font-size:12px; font-weight:900; color:#fff; }
+    .game-sub { font-size:9px; color:#cbd5e1; }
+    .floating-left { position:fixed; left:calc(50% - 215px + 6px); bottom:130px; z-index:25; display:flex; flex-direction:column; gap:7px; }
+    @media (max-width:430px) { .floating-left { left:6px; } }
+    .float-ico { width:34px; height:34px; border-radius:50%; border:1.5px solid rgba(255,255,255,.6); color:#fff; font-size:14px; cursor:pointer; }
+    .bottom-nav { position:fixed; bottom:0; width:100%; max-width:430px; height:66px; background:linear-gradient(180deg,#06423b,#032622); border-top:1px solid #166a5f; border-radius:18px 18px 0 0; display:grid; grid-template-columns:repeat(5,1fr); align-items:center; z-index:30; }
+    .nav-item { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; color:var(--muted); cursor:pointer; position:relative; }
+    .nav-item.active { color:var(--gold); font-weight:800; }
+    .nav-ico { font-size:19px; }
+    .nav-center-wrap { display:flex; flex-direction:column; align-items:center; margin-top:-22px; cursor:pointer; }
+    .nav-center-btn { width:48px; height:48px; border-radius:50%; background:radial-gradient(circle at top,#5eead4,#14b8a6); border:3px solid #04322d; display:flex; align-items:center; justify-content:center; font-size:20px; color:#032420; }
+    .nav-center-label { font-size:10px; color:#99f6e4; margin-top:2px; font-weight:700; }
+    .red-badge { position:absolute; top:-4px; left:16px; background:var(--red); color:#fff; font-size:9px; font-weight:800; padding:1px 5px; border-radius:10px; }
+    .tab-view { display:none; }
+    .tab-view.active { display:block; }
+    .info-card { margin:12px; background:var(--card-dark); border:1px solid var(--border-teal); border-radius:14px; padding:15px; }
+    .info-card h3 { color:var(--gold); margin-bottom:6px; font-size:15px; }
+    .tx-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.08); font-size:12px; }
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.8); z-index:60; display:none; justify-content:center; align-items:flex-end; }
+    .modal-overlay.open { display:flex; }
+    .modal-box { width:100%; max-width:430px; background:#05322c; border-top:2px solid var(--gold); border-radius:20px 20px 0 0; padding:18px 16px 26px; max-height:90vh; overflow-y:auto; }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .modal-close { width:28px; height:28px; border-radius:50%; border:none; background:#0c4f46; color:#fff; cursor:pointer; }
+    .input-field { width:100%; background:#03221e; border:1px solid #16685d; color:#fff; padding:10px 12px; border-radius:8px; margin-bottom:10px; font-size:14px; direction:ltr; }
+    .primary-btn { width:100%; padding:11px; border-radius:10px; border:none; background:linear-gradient(180deg,#fde047,#eab308); color:#111827; font-weight:900; font-size:14px; cursor:pointer; }
+    .secondary-btn { width:100%; padding:9px; border-radius:10px; border:1px solid #16685d; background:#03221e; color:#fff; font-weight:700; font-size:13px; cursor:pointer; margin-top:8px; }
+    .stage-box { background:#090d16; border:1px solid #2d3748; border-radius:12px; padding:16px; text-align:center; margin-bottom:12px; direction:ltr; min-height:130px; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+    .slot-reels { display:flex; gap:12px; font-size:40px; margin:8px 0; }
+    .slot-box { background:#1e293b; border:2px solid var(--gold); border-radius:10px; width:64px; height:64px; display:flex; align-items:center; justify-content:center; }
+    .card-row { display:flex; gap:8px; justify-content:center; margin:6px 0; }
+    .playing-card { background:#fff; color:#111; padding:8px 10px; border-radius:6px; font-weight:900; font-size:15px; min-width:42px; }
+    .pick-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px; direction:ltr; }
+    .pick-btn { padding:10px 6px; border-radius:8px; border:1px solid #16685d; background:#03221e; color:#fff; font-weight:800; cursor:pointer; font-size:12px; }
+    .pick-btn.sel { border-color:var(--gold); background:#0b4a42; color:var(--gold); }
+    .auth-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+    .auth-tab { padding:8px; border-radius:8px; border:1px solid #16685d; background:#03221e; color:#9fd0c7; font-weight:700; cursor:pointer; }
+    .auth-tab.active { background:var(--gold); color:#111; border-color:transparent; }
+    .pay-info-box { background:#03221e; border:1px dashed var(--gold); border-radius:10px; padding:10px; margin-bottom:10px; font-size:12px; line-height:1.7; }
+    .status-pill { padding:2px 7px; border-radius:6px; font-size:10px; font-weight:800; }
+    .st-PENDING { background:#854d0e; color:#fef08a; }
+    .st-APPROVED { background:#166534; color:#bbf7d0; }
+    .st-REJECTED { background:#991b1b; color:#fecaca; }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+  <div class="phone-frame">
+    <div class="download-bar" id="download-bar">
+      <div class="dl-left">
+        <div class="dl-badge"><span>👑</span><span>PK55</span></div>
+        <div class="dl-info"><div class="dl-title">&lt;&lt;&lt; APP UP TO PKR 38</div><div class="dl-stars">★★★★★</div></div>
+      </div>
+      <div class="dl-actions">
+        <button class="btn-dl" onclick="installPWA()">ڈاؤن لوڈ کریں</button>
+        <button class="btn-close-dl" onclick="document.getElementById('download-bar').style.display='none'">✕</button>
+      </div>
+    </div>
+
+    <header class="top-header">
+      <div class="brand-logo">PK55.COM</div>
+      <div class="wallet-group" id="header-auth-area"></div>
+    </header>
+
+    <div id="view-home" class="tab-view active">
+      <div class="marquee-box">
+        <span>📢</span>
+        <div class="marquee-track"><div class="marquee-text">🏆 PK55 میں خوش آمدید! لاگ ان کریں، JazzCash/Easypaisa سے جمع/نکالنے کی درخواست دیں اور تمام 9 لائیو گیمز کھیلیں 🌟</div></div>
+      </div>
+      <div class="banner-wrap">
+        <div class="banner-slides" id="banner-slides">
+          <div class="banner-slide slide-1"><div class="banner-brand">PK55 BONUS</div><div class="banner-sub">ممبر شپ ڈے بونس — 1,500 Rs خوش آمدید کریڈٹ</div></div>
+          <div class="banner-slide slide-2"><div class="banner-brand">ALL 9 GAMES LIVE</div><div class="banner-sub">فلائی رش، تین پتی، ڈریگن ٹائیگر اور سلاٹس</div></div>
+          <div class="banner-slide slide-3"><div class="banner-brand">FAST WALLET</div><div class="banner-sub">JazzCash اور Easypaisa درخواست سسٹم</div></div>
+        </div>
+        <div class="banner-dots"><span class="dot active" onclick="goSlide(0)"></span><span class="dot" onclick="goSlide(1)"></span><span class="dot" onclick="goSlide(2)"></span></div>
+      </div>
+      <div class="action-row">
+        <button class="action-btn" onclick="openWalletModal('DEPOSIT')"><span>👛</span><span>جمع</span></button>
+        <button class="action-btn" onclick="openWalletModal('WITHDRAW')"><span>💳</span><span>واپس لینا</span></button>
+      </div>
+      <div class="cat-strip">
+        <button class="cat-pill active" onclick="selectCategory('all',this)">🔥 تمام گیمز</button>
+        <button class="cat-pill" onclick="selectCategory('hot',this)">🚀 ہاٹ کریش</button>
+        <button class="cat-pill" onclick="selectCategory('fav',this)">📂 پسندیدہ</button>
+        <button class="cat-pill" onclick="selectCategory('slots',this)">🎰 سلاٹس</button>
+        <button class="cat-pill" onclick="selectCategory('cards',this)">🃏 تاش</button>
+        <button class="cat-pill" onclick="selectCategory('fish',this)">🐠 فشنگ</button>
+      </div>
+      <div class="section-head">
+        <div class="section-title">تمام گیمز (9 Playable)</div>
+        <button class="view-all-btn" onclick="selectCategory('all',document.querySelector('.cat-pill'))">تمام دیکھیں</button>
+      </div>
+      <div class="game-grid" id="game-grid"></div>
+    </div>
+
+    <div id="view-promo" class="tab-view">
+      <div class="info-card"><h3>🎁 پروموشنز</h3><p style="font-size:13px;color:#d1fae5;">نئے اکاؤنٹ پر 1,500 Rs خوش آمدید بونس اور روزانہ انعامات حاصل کریں۔</p></div>
+    </div>
+
+    <div id="view-invite" class="tab-view">
+      <div class="info-card">
+        <h3>🤝 دعوت دیں</h3>
+        <p style="font-size:13px;color:#d1fae5;">آپ کا ریفرل کوڈ: <strong id="my-ref" style="color:var(--gold);direction:ltr;">--</strong></p>
+        <button class="primary-btn" style="margin-top:12px;" onclick="toast('ریفرل کوڈ کاپی ہو گیا!')">کوڈ کاپی کریں</button>
+      </div>
+    </div>
+
+    <div id="view-reward" class="tab-view">
+      <div class="info-card">
+        <h3>🏅 روزانہ انعامات</h3>
+        <p style="font-size:13px;color:#d1fae5;">باقی انعامات: <strong id="rewards-left-txt">13</strong></p>
+        <button class="primary-btn" style="margin-top:12px;" onclick="claimReward()">+200 Rs کلیم کریں</button>
+      </div>
+    </div>
+
+    <div id="view-member" class="tab-view">
+      <div class="info-card" id="member-profile-card"></div>
+      <div class="info-card"><h3>💳 جمع / نکالنے کی درخواستیں</h3><div id="wallet-req-list" style="margin-top:8px;"></div></div>
+      <div class="info-card"><h3>📜 بیٹ اور والٹ ہسٹری</h3><div id="tx-history-list" style="margin-top:8px;"></div></div>
+    </div>
+
+    <div class="floating-left">
+      <button class="float-ico" style="background:#1877f2;" onclick="toast('Facebook Support')">f</button>
+      <button class="float-ico" style="background:#0088cc;" onclick="toast('Telegram Support')">✈</button>
+      <button class="float-ico" style="background:#25d366;" onclick="toast('WhatsApp Support')">✆</button>
+      <button class="float-ico" style="background:#0ea5e9;" onclick="toast('24/7 Live Support')">🎧</button>
+    </div>
+
+    <nav class="bottom-nav">
+      <div class="nav-item active" onclick="switchNav('home',this)"><span class="nav-ico">🏠</span><span>گھر</span></div>
+      <div class="nav-item" onclick="switchNav('promo',this)"><span class="nav-ico">🎫</span><span>پروموشن</span></div>
+      <div class="nav-center-wrap" onclick="switchNav('invite',null)"><div class="nav-center-btn">🔗</div><span class="nav-center-label">دعوت دینا</span></div>
+      <div class="nav-item" onclick="switchNav('reward',this)"><span class="red-badge" id="reward-badge">13</span><span class="nav-ico">🏅</span><span>انعام</span></div>
+      <div class="nav-item" onclick="switchNav('member',this)"><span class="nav-ico">💎</span><span>رکن</span></div>
+    </nav>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-overlay" id="auth-modal">
+    <div class="modal-box">
+      <div class="modal-head"><h3 style="color:var(--gold)">اکاؤنٹ لاگ ان / سائن اپ</h3><button class="modal-close" onclick="closeModals()">✕</button></div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="setAuthMode('login')">لاگ ان (Login)</button>
+        <button class="auth-tab" id="tab-reg" onclick="setAuthMode('register')">سائن اپ (Sign Up)</button>
+      </div>
+      <input type="text" id="auth-user" class="input-field" placeholder="Username (e.g. player1)" />
+      <input type="text" id="auth-phone" class="input-field" placeholder="Phone Number (03001234567)" style="display:none;" />
+      <input type="password" id="auth-pass" class="input-field" placeholder="Password" />
+      <button class="primary-btn" id="auth-submit-btn" onclick="submitAuth()">لاگ ان کریں</button>
+      <button class="secondary-btn" onclick="fillDemo('player1','123456')">ڈیمو پلیئر بھریں (player1 / 123456)</button>
+    </div>
+  </div>
+
+  <!-- WALLET MODAL -->
+  <div class="modal-overlay" id="wallet-modal">
+    <div class="modal-box">
+      <div class="modal-head"><h3 id="wallet-title" style="color:var(--gold)">جمع</h3><button class="modal-close" onclick="closeModals()">✕</button></div>
+      <div class="pay-info-box" id="deposit-account-info" style="display:none;"></div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="pay-jc" onclick="setPayMethod('JazzCash')">JazzCash</button>
+        <button class="auth-tab" id="pay-ep" onclick="setPayMethod('Easypaisa')">Easypaisa</button>
+      </div>
+      <input type="number" id="w-amount" class="input-field" placeholder="Amount (100 - 100,000)" value="500" />
+      <input type="text" id="w-acc-num" class="input-field" placeholder="Your JazzCash / Easypaisa Number" />
+      <input type="text" id="w-acc-title" class="input-field" placeholder="Account Holder Name" />
+      <input type="text" id="w-tid" class="input-field" placeholder="Transaction ID (TID)" />
+      <button class="primary-btn" onclick="submitWalletReq()">درخواست جمع کروائیں</button>
+    </div>
+  </div>
+
+  <!-- GAME MODAL -->
+  <div class="modal-overlay" id="game-modal">
+    <div class="modal-box">
+      <div class="modal-head"><h3 id="gm-title" style="color:var(--gold);direction:ltr;">Game</h3><button class="modal-close" onclick="closeGameModal()">✕</button></div>
+      <div class="stage-box" id="gm-stage"></div>
+      <div id="gm-extra-controls"></div>
+      <input type="number" id="gm-bet" class="input-field" value="100" min="10" placeholder="Bet Amount (Rs)" />
+      <button class="primary-btn" id="gm-action-btn">Play</button>
+    </div>
+  </div>
+
+  <script>
+    let token = localStorage.getItem('pk55_token') || '';
+    let user = null, games = [], currentCategory = 'all', authMode = 'login', walletType = 'DEPOSIT', payMethod = 'JazzCash', slideIndex = 0;
+    let crashRoundId = null, crashTimer = null, deferredPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
+    async function installPWA() {
+      if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
+      else toast('براؤزر مینو سے "Add to Home Screen" منتخب کریں!');
+    }
+
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2800); }
+
+    async function api(url, method = 'GET', body = null) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : null });
+      const data = await res.json();
+      if (!res.ok) { if (res.status === 401) openAuthModal(); throw new Error(data.error || 'Failed'); }
+      return data;
+    }
+
+    async function loadSession() {
+      if (!token) return renderAuthUI();
+      try { user = (await api('/api/auth/me')).user; }
+      catch { token = ''; localStorage.removeItem('pk55_token'); user = null; }
+      renderAuthUI();
+    }
+
+    function renderAuthUI() {
+      const area = document.getElementById('header-auth-area'), card = document.getElementById('member-profile-card');
+      if (user) {
+        area.innerHTML = `<div class="avatar" onclick="switchNav('member',document.querySelectorAll('.nav-item')[3])">👤</div>
+          <div class="balance-pill" onclick="loadSession();toast('بیلنس اپ ڈیٹ!')"><span>${user.balance.toLocaleString('en-US',{minimumFractionDigits:2})} Rs</span><span>↻</span></div>`;
+        document.getElementById('my-ref').textContent = user.referralCode;
+        document.getElementById('rewards-left-txt').textContent = user.rewardsLeft;
+        document.getElementById('reward-badge').textContent = user.rewardsLeft;
+        card.innerHTML = `<h3>💎 ${esc(user.username)} (VIP ${user.vipLevel})</h3>
+          <p style="font-size:13px;color:#d1fae5;">بیلنس: <strong>${user.balance.toFixed(2)} Rs</strong></p>
+          ${user.isAdmin ? `<button class="primary-btn" style="margin-top:10px;" onclick="location.href='/admin.html'">⚙️ Admin Panel کھولیں</button>` : ''}
+          <button class="secondary-btn" onclick="logout()">لاگ آؤٹ (Logout)</button>`;
+      } else {
+        area.innerHTML = `<button class="btn-auth-top" onclick="openAuthModal()">لاگ ان / سائن اپ</button>`;
+        card.innerHTML = `<h3>لاگ ان درکار ہے</h3><button class="primary-btn" style="margin-top:10px;" onclick="openAuthModal()">لاگ ان / سائن اپ</button>`;
+      }
+      renderGames();
+    }
+
+    function openAuthModal() { document.getElementById('auth-modal').classList.add('open'); }
+    function setAuthMode(m) {
+      authMode = m;
+      document.getElementById('tab-login').classList.toggle('active', m === 'login');
+      document.getElementById('tab-reg').classList.toggle('active', m === 'register');
+      document.getElementById('auth-phone').style.display = m === 'register' ? 'block' : 'none';
+      document.getElementById('auth-submit-btn').textContent = m === 'login' ? 'لاگ ان کریں' : 'اکاؤنٹ بنائیں';
+    }
+    function fillDemo(u, p) { setAuthMode('login'); document.getElementById('auth-user').value = u; document.getElementById('auth-pass').value = p; }
+    async function submitAuth() {
+      try {
+        const res = await api(`/api/auth/${authMode}`, 'POST', {
+          username: document.getElementById('auth-user').value.trim(),
+          phone: document.getElementById('auth-phone').value.trim(),
+          password: document.getElementById('auth-pass').value
+        });
+        token = res.token; user = res.user; localStorage.setItem('pk55_token', token);
+        closeModals(); renderAuthUI(); toast(`خوش آمدید ${user.username}!`);
+      } catch (e) { toast(e.message); }
+    }
+    function logout() { token = ''; user = null; localStorage.removeItem('pk55_token'); renderAuthUI(); toast('لاگ آؤٹ ہو گیا۔'); }
+
+    async function loadGames() { games = (await api('/api/games')).games; renderGames(); }
+    function renderGames() {
+      const favs = user ? user.favorites : [];
+      const list = games.filter(g => currentCategory === 'all' ? true : (currentCategory === 'fav' ? favs.includes(g.id) : g.cat === currentCategory));
+      document.getElementById('game-grid').innerHTML = list.length ? list.map(g => {
+        const liked = favs.includes(g.id);
+        return `<div class="game-card" onclick="openGame('${g.id}')">
+          <div class="game-art" style="background:${g.bg}"><div style="font-size:44px;">${g.icon}</div></div>
+          <button class="fav-btn ${liked?'liked':''}" onclick="toggleFav(event,'${g.id}')">${liked?'♥':'♡'}</button>
+          <span class="provider-tag">${g.tag}</span>
+          <div class="game-footer"><div class="game-title">${g.title}</div><div class="game-sub">${g.sub}</div></div>
+        </div>`;
+      }).join('') : `<p style="grid-column:1/-1;text-align:center;padding:24px;color:#9fd0c7;">کوئی گیم نہیں ملی</p>`;
+    }
+    async function toggleFav(e, gameId) { e.stopPropagation(); try { user.favorites = (await api('/api/favorites/toggle','POST',{gameId})).favorites; renderGames(); } catch(err){ toast(err.message); } }
+    function selectCategory(cat, btn) { currentCategory = cat; document.querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('active')); if(btn)btn.classList.add('active'); renderGames(); }
+
+    async function openWalletModal(type) {
+      if (!user) return openAuthModal();
+      walletType = type;
+      document.getElementById('wallet-title').textContent = type === 'DEPOSIT' ? 'جمع (Deposit Request)' : 'واپس لینا (Withdraw Request)';
+      document.getElementById('w-tid').style.display = type === 'DEPOSIT' ? 'block' : 'none';
+      const box = document.getElementById('deposit-account-info');
+      if (type === 'DEPOSIT') {
+        const info = await api('/api/wallet/info');
+        box.style.display = 'block';
+        box.innerHTML = `<strong>رقم بھیجنے کا اکاؤنٹ:</strong><br/>JazzCash: <span style="direction:ltr;display:inline-block;">${esc(info.paymentSettings.jazzcashNumber)}</span><br/>Easypaisa: <span style="direction:ltr;display:inline-block;">${esc(info.paymentSettings.easypaisaNumber)}</span><br/>Title: ${esc(info.paymentSettings.accountTitle)}`;
+      } else box.style.display = 'none';
+      document.getElementById('wallet-modal').classList.add('open');
+    }
+    function setPayMethod(m) { payMethod = m; document.getElementById('pay-jc').classList.toggle('active',m==='JazzCash'); document.getElementById('pay-ep').classList.toggle('active',m==='Easypaisa'); }
+    async function submitWalletReq() {
+      try {
+        const res = await api('/api/wallet/request','POST',{
+          type:walletType, method:payMethod, amount:Number(document.getElementById('w-amount').value),
+          accountNumber:document.getElementById('w-acc-num').value.trim(),
+          accountTitle:document.getElementById('w-acc-title').value.trim(),
+          tid:document.getElementById('w-tid').value.trim()
+        });
+        user.balance = res.balance; renderAuthUI(); closeModals(); toast(res.message);
+      } catch (e) { toast(e.message); }
+    }
+
+    async function claimReward() {
+      try { const r = await api('/api/rewards/claim','POST'); user.balance = r.balance; user.rewardsLeft = r.rewardsLeft; renderAuthUI(); toast('+200 Rs شامل ہو گئے!'); }
+      catch (e) { toast(e.message); }
+    }
+
+    async function loadMemberData() {
+      if (!user) return;
+      try {
+        const [txRes, wRes] = await Promise.all([api('/api/transactions'), api('/api/wallet/info')]);
+        document.getElementById('wallet-req-list').innerHTML = wRes.requests.length ? wRes.requests.map(r => `
+          <div class="tx-row">
+            <div><strong>${r.type} (${esc(r.method)})</strong><div style="color:#9fd0c7;font-size:11px;">${esc(r.id)} • ${esc(r.accountNumber)}</div></div>
+            <div style="text-align:left;direction:ltr;"><div><strong>${r.amount} Rs</strong></div><span class="status-pill st-${r.status}">${r.status}</span></div>
+          </div>`).join('') : '<p style="font-size:12px;color:#9fd0c7;">کوئی درخواست موجود نہیں</p>';
+        document.getElementById('tx-history-list').innerHTML = txRes.transactions.map(t => `
+          <div class="tx-row">
+            <div><strong>${esc(t.type)}</strong><div style="color:#9fd0c7;font-size:11px;">${esc(t.detail)}</div></div>
+            <div style="font-weight:800;color:${t.amount>=0?'var(--green)':'var(--red)'};direction:ltr;">${t.amount>=0?'+':''}${t.amount} Rs</div>
+          </div>`).join('');
+      } catch {}
+    }
+
+    function openGame(gameId) {
+      if (!user) return openAuthModal();
+      const g = games.find(x => x.id === gameId);
+      document.getElementById('gm-title').textContent = `${g.icon} ${g.title}`;
+      const stage = document.getElementById('gm-stage'), extra = document.getElementById('gm-extra-controls'), btn = document.getElementById('gm-action-btn');
+      extra.innerHTML = '';
+      if (['flyrush','aviasky','redjet'].includes(gameId)) {
+        stage.innerHTML = `<div style="font-size:34px;font-weight:900;color:#4ade80;" id="cr-mult">1.00x</div><div id="cr-msg" style="font-size:12px;color:#cbd5e1;">Tap Start to Fly</div>`;
+        btn.textContent = 'Start Flight'; btn.onclick = () => runCrash(gameId);
+      } else if (['emerald','royal777'].includes(gameId)) {
+        stage.innerHTML = `<div class="slot-reels"><div class="slot-box" id="r0">💎</div><div class="slot-box" id="r1">💎</div><div class="slot-box" id="r2">💎</div></div><div id="sl-msg" style="font-size:12px;color:#fde68a;">Match 2 or 3 symbols!</div>`;
+        btn.textContent = '🎰 Spin Reels'; btn.onclick = () => runSlots(gameId);
+      } else if (gameId === 'teenpatti') {
+        stage.innerHTML = `<div style="font-size:12px;color:#9fd0c7;">Dealer</div><div class="card-row" id="tp-dealer"><span class="playing-card">?</span><span class="playing-card">?</span><span class="playing-card">?</span></div><div style="font-size:12px;color:var(--gold);margin-top:6px;">You</div><div class="card-row" id="tp-player"><span class="playing-card">?</span><span class="playing-card">?</span><span class="playing-card">?</span></div><div id="tp-msg" style="font-size:12px;margin-top:6px;">Beat Dealer (1.95x)</div>`;
+        btn.textContent = '🃏 Deal Teen Patti'; btn.onclick = runTeenPatti;
+      } else if (gameId === 'dragon') {
+        window.dtPick = 'dragon';
+        stage.innerHTML = `<div style="display:flex;gap:24px;align-items:center;"><div><div>🐉 Dragon</div><div class="playing-card" id="dt-d" style="margin-top:4px;">?</div></div><div style="font-weight:900;color:var(--gold);">VS</div><div><div>🐅 Tiger</div><div class="playing-card" id="dt-t" style="margin-top:4px;">?</div></div></div><div id="dt-msg" style="font-size:12px;margin-top:10px;">Choose Dragon, Tie, or Tiger</div>`;
+        extra.innerHTML = `<div class="pick-grid"><button class="pick-btn sel" onclick="pickDT('dragon',this)">🐉 Dragon 1.95x</button><button class="pick-btn" onclick="pickDT('tie',this)">🤝 Tie 8x</button><button class="pick-btn" onclick="pickDT('tiger',this)">🐅 Tiger 1.95x</button></div>`;
+        btn.textContent = 'Deal Cards'; btn.onclick = runDragonTiger;
+      } else if (gameId === 'ocean') {
+        window.fishTarget = 'small';
+        stage.innerHTML = `<div style="font-size:38px;">🐠 🦈 🐳</div><div id="fi-msg" style="font-size:12px;margin-top:8px;">Select target & fire cannon!</div>`;
+        extra.innerHTML = `<div class="pick-grid"><button class="pick-btn sel" onclick="pickFish('small',this)">🐠 Fish (1.6x)</button><button class="pick-btn" onclick="pickFish('shark',this)">🦈 Shark (3.2x)</button><button class="pick-btn" onclick="pickFish('whale',this)">🐳 Whale (8.5x)</button></div>`;
+        btn.textContent = '🎯 Fire Shot'; btn.onclick = runFishing;
+      } else if (gameId === 'olympus') {
+        stage.innerHTML = `<div style="font-size:40px;">🎡</div><div style="font-size:20px;font-weight:900;color:var(--gold);" id="wh-res">Win up to 10x!</div><div style="font-size:11px;color:#cbd5e1;margin-top:4px;">0x | 0.5x | 1.2x | 1.5x | 2x | 5x | 10x</div>`;
+        btn.textContent = '🎡 Spin Wheel'; btn.onclick = runWheel;
+      }
+      document.getElementById('game-modal').classList.add('open');
+    }
+
+    async function runCrash(gameId) {
+      const btn = document.getElementById('gm-action-btn');
+      if (!crashRoundId) {
+        try {
+          const s = await api('/api/games/crash/start','POST',{gameId,bet:Number(document.getElementById('gm-bet').value)});
+          crashRoundId = s.roundId; user.balance = s.balance; renderAuthUI();
+          btn.textContent = '💸 Cash Out'; document.getElementById('cr-mult').style.color = '#4ade80'; document.getElementById('cr-msg').textContent = 'Flying...';
+          crashTimer = setInterval(async () => {
+            try {
+              const t = await api('/api/games/crash/tick','POST',{roundId:crashRoundId});
+              document.getElementById('cr-mult').textContent = `${t.mult}x`;
+              if (t.crashed) { clearInterval(crashTimer); crashRoundId=null; user.balance=t.balance; renderAuthUI(); document.getElementById('cr-mult').style.color='#ef4444'; document.getElementById('cr-msg').textContent=`Crashed @ ${t.crashPoint}x`; btn.textContent='Play Again'; }
+            } catch { clearInterval(crashTimer); crashRoundId=null; }
+          }, 180);
+        } catch (e) { toast(e.message); }
+      } else {
+        clearInterval(crashTimer); const rid = crashRoundId; crashRoundId = null;
+        try { const r = await api('/api/games/crash/cashout','POST',{roundId:rid}); user.balance=r.balance; renderAuthUI(); document.getElementById('cr-msg').textContent = r.won ? `Cashed Out @ ${r.mult}x! +${r.payout} Rs` : `Crashed @ ${r.crashPoint}x`; btn.textContent='Play Again'; } catch(e){ toast(e.message); }
+      }
+    }
+    async function runSlots(gameId) {
+      try { const r = await api('/api/games/slots/spin','POST',{gameId,bet:Number(document.getElementById('gm-bet').value)}); r.reels.forEach((s,i)=>document.getElementById(`r${i}`).textContent=s); user.balance=r.balance; renderAuthUI(); document.getElementById('sl-msg').textContent = r.won ? `🎉 WON +${r.payout} Rs (${r.multiplier}x)` : 'No match, spin again!'; } catch(e){ toast(e.message); }
+    }
+    async function runTeenPatti() {
+      try { const r = await api('/api/games/teenpatti/play','POST',{bet:Number(document.getElementById('gm-bet').value)}); document.getElementById('tp-dealer').innerHTML=r.dealerHand.map(c=>`<span class="playing-card">${esc(c)}</span>`).join(''); document.getElementById('tp-player').innerHTML=r.playerHand.map(c=>`<span class="playing-card">${esc(c)}</span>`).join(''); user.balance=r.balance; renderAuthUI(); document.getElementById('tp-msg').textContent=`${r.result}: You (${r.playerRank}) vs Dealer (${r.dealerRank}) ${r.payout>0?`+${r.payout} Rs`:''}`; } catch(e){ toast(e.message); }
+    }
+    function pickDT(p,el) { window.dtPick=p; el.parentElement.querySelectorAll('.pick-btn').forEach(b=>b.classList.remove('sel')); el.classList.add('sel'); }
+    async function runDragonTiger() {
+      try { const r = await api('/api/games/dragontiger/play','POST',{bet:Number(document.getElementById('gm-bet').value),pick:window.dtPick}); document.getElementById('dt-d').textContent=r.dragonCard; document.getElementById('dt-t').textContent=r.tigerCard; user.balance=r.balance; renderAuthUI(); document.getElementById('dt-msg').textContent=`Winner: ${r.winner.toUpperCase()} | Payout: ${r.payout} Rs`; } catch(e){ toast(e.message); }
+    }
+    function pickFish(t,el) { window.fishTarget=t; el.parentElement.querySelectorAll('.pick-btn').forEach(b=>b.classList.remove('sel')); el.classList.add('sel'); }
+    async function runFishing() {
+      try { const r = await api('/api/games/fishing/shoot','POST',{bet:Number(document.getElementById('gm-bet').value),target:window.fishTarget}); user.balance=r.balance; renderAuthUI(); document.getElementById('fi-msg').textContent = r.hit ? `🎯 Caught ${r.target}! +${r.payout} Rs` : `💨 ${r.target} escaped!`; } catch(e){ toast(e.message); }
+    }
+    async function runWheel() {
+      try { const r = await api('/api/games/wheel/spin','POST',{bet:Number(document.getElementById('gm-bet').value)}); user.balance=r.balance; renderAuthUI(); document.getElementById('wh-res').textContent=`${r.multiplier}x — ${r.payout>0?`Won +${r.payout} Rs`:'Try Again'}`; } catch(e){ toast(e.message); }
+    }
+
+    function switchNav(tab,el) {
+      document.querySelectorAll('.tab-view').forEach(v=>v.classList.remove('active'));
+      document.getElementById(`view-${tab}`).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+      if(el) el.classList.add('active');
+      if(tab==='member') loadMemberData();
+    }
+    function goSlide(n) { slideIndex=n; document.getElementById('banner-slides').style.transform=`translateX(-${n*100}%)`; document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===n)); }
+    setInterval(() => goSlide((slideIndex+1)%3), 4000);
+    function closeModals() { document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('open')); }
+    function closeGameModal() { clearInterval(crashTimer); crashRoundId=null; closeModals(); }
+
+    loadSession();
+    loadGames();
+  </script>
+</body>
+</html>
