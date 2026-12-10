@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PK55 — Admin Panel</title>
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; font-family:"Segoe UI",sans-serif; }
+    body { background:#041d1a; color:#f8fafc; padding:16px; }
+    .wrap { max-width:960px; margin:0 auto; }
+    h1 { color:#f6c428; font-size:22px; }
+    h2 { color:#5eead4; margin-bottom:10px; font-size:16px; }
+    .card { background:#07322c; border:1px solid #146359; border-radius:12px; padding:16px; margin-bottom:16px; overflow-x:auto; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
+    input,select { width:100%; background:#03221e; border:1px solid #16685d; color:#fff; padding:9px 10px; border-radius:8px; margin-bottom:8px; }
+    button { background:#f6c428; color:#111; border:none; padding:9px 14px; border-radius:8px; font-weight:800; cursor:pointer; }
+    .btn-ok { background:#22c55e; color:#052e16; margin-right:4px; }
+    .btn-no { background:#ef4444; color:#fff; }
+    table { width:100%; border-collapse:collapse; font-size:13px; margin-top:8px; }
+    th,td { text-align:left; padding:8px; border-bottom:1px solid #135249; }
+    th { color:#f6c428; }
+    .pill { padding:2px 8px; border-radius:6px; font-size:11px; font-weight:700; }
+    .PENDING { background:#854d0e; color:#fef08a; }
+    .APPROVED { background:#166534; color:#bbf7d0; }
+    .REJECTED { background:#991b1b; color:#fecaca; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <h1>⚙️ PK55 Admin Dashboard</h1>
+      <div><button onclick="location.href='/'">🏠 Back to Game</button> <button class="btn-no" onclick="logout()">Logout</button></div>
+    </div>
+
+    <div class="card" id="login-box">
+      <h2>Admin Login</h2>
+      <div class="grid">
+        <input id="adm-user" placeholder="Username (admin)" value="admin" />
+        <input id="adm-pass" type="password" placeholder="Password (admin123)" value="admin123" />
+      </div>
+      <button onclick="adminLogin()">Login to Admin Panel</button>
+    </div>
+
+    <div id="dash-area" style="display:none;">
+      <div class="card">
+        <h2>💳 Deposit & Withdraw Requests (JazzCash / Easypaisa)</h2>
+        <table>
+          <thead><tr><th>ID</th><th>User</th><th>Type</th><th>Method / Account</th><th>TID</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="req-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>🏦 Receiving Payment Numbers</h2>
+        <div class="grid">
+          <input id="set-jc" placeholder="JazzCash Number" />
+          <input id="set-ep" placeholder="Easypaisa Number" />
+          <input id="set-title" placeholder="Account Title" />
+        </div>
+        <button onclick="savePaymentSettings()">Save Payment Numbers</button>
+      </div>
+
+      <div class="card">
+        <h2>🔌 Game Aggregator API Settings (/api/provider/:id/seamless)</h2>
+        <div class="grid">
+          <input id="prov-id" placeholder="Provider ID (e.g. jili-api)" />
+          <input id="prov-name" placeholder="Provider Name" />
+          <input id="prov-url" placeholder="API Base URL" />
+          <input id="prov-mid" placeholder="Merchant ID" />
+          <input id="prov-sec" placeholder="Secret Key" />
+          <select id="prov-en"><option value="true">Enabled</option><option value="false">Disabled</option></select>
+        </div>
+        <button onclick="saveProvider()">Save / Update Game API</button>
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>API URL</th><th>Status</th><th>Remove</th></tr></thead>
+          <tbody id="prov-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>👥 Registered Users</h2>
+        <table>
+          <thead><tr><th>Username</th><th>Phone</th><th>Balance</th><th>VIP</th><th>Role</th></tr></thead>
+          <tbody id="usr-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let token = localStorage.getItem('pk55_token') || '';
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+    async function api(url, method = 'GET', body = null) {
+      const res = await fetch(url, { method, headers: { 'Content-Type':'application/json', Authorization:`Bearer ${token}` }, body: body ? JSON.stringify(body) : null });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Error');
+      return data;
+    }
+
+    async function adminLogin() {
+      try {
+        const res = await api('/api/auth/login','POST',{ username:document.getElementById('adm-user').value.trim(), password:document.getElementById('adm-pass').value });
+        if (!res.user.isAdmin) return alert('This account is not an Admin.');
+        token = res.token; localStorage.setItem('pk55_token', token); loadDashboard();
+      } catch (e) { alert(e.message); }
+    }
+
+    function logout() { localStorage.removeItem('pk55_token'); token=''; document.getElementById('dash-area').style.display='none'; document.getElementById('login-box').style.display='block'; }
+
+    async function loadDashboard() {
+      if (!token) return;
+      try {
+        const d = await api('/api/admin/dashboard');
+        document.getElementById('login-box').style.display = 'none';
+        document.getElementById('dash-area').style.display = 'block';
+        document.getElementById('set-jc').value = d.paymentSettings.jazzcashNumber || '';
+        document.getElementById('set-ep').value = d.paymentSettings.easypaisaNumber || '';
+        document.getElementById('set-title').value = d.paymentSettings.accountTitle || '';
+
+        document.getElementById('req-tbody').innerHTML = d.walletRequests.length ? d.walletRequests.map(r => `
+          <tr>
+            <td>${esc(r.id)}</td><td>${esc(r.username)}</td><td>${esc(r.type)}</td>
+            <td>${esc(r.method)}<br/><small>${esc(r.accountNumber)}</small></td>
+            <td>${esc(r.tid || '-')}</td><td><strong>${r.amount} Rs</strong></td>
+            <td><span class="pill ${esc(r.status)}">${esc(r.status)}</span></td>
+            <td>${r.status==='PENDING' ? `<button class="btn-ok" onclick="reviewReq('${esc(r.id)}','APPROVED')">Approve</button><button class="btn-no" onclick="reviewReq('${esc(r.id)}','REJECTED')">Reject</button>` : 'Done'}</td>
+          </tr>`).join('') : '<tr><td colspan="8">No requests yet.</td></tr>';
+
+        document.getElementById('prov-tbody').innerHTML = d.providers.map(p => `
+          <tr><td>${esc(p.id)}</td><td>${esc(p.name)}</td><td>${esc(p.apiUrl)}</td><td>${p.enabled?'ACTIVE':'OFF'}</td><td><button class="btn-no" onclick="delProv('${esc(p.id)}')">Delete</button></td></tr>`).join('');
+
+        document.getElementById('usr-tbody').innerHTML = d.users.map(u => `
+          <tr><td>${esc(u.username)}</td><td>${esc(u.phone||'-')}</td><td>${u.balance.toFixed(2)} Rs</td><td>VIP ${u.vipLevel}</td><td>${u.isAdmin?'ADMIN':'PLAYER'}</td></tr>`).join('');
+      } catch {
+        document.getElementById('login-box').style.display = 'block';
+        document.getElementById('dash-area').style.display = 'none';
+      }
+    }
+
+    async function reviewReq(requestId, decision) { await api('/api/admin/wallet/review','POST',{requestId,decision}); loadDashboard(); }
+    async function savePaymentSettings() {
+      await api('/api/admin/payment-settings','POST',{ jazzcashNumber:document.getElementById('set-jc').value, easypaisaNumber:document.getElementById('set-ep').value, accountTitle:document.getElementById('set-title').value });
+      alert('Payment numbers updated!');
+    }
+    async function saveProvider() {
+      await api('/api/admin/providers','POST',{ id:document.getElementById('prov-id').value, name:document.getElementById('prov-name').value, apiUrl:document.getElementById('prov-url').value, merchantId:document.getElementById('prov-mid').value, secretKey:document.getElementById('prov-sec').value, enabled:document.getElementById('prov-en').value==='true' });
+      loadDashboard();
+    }
+    async function delProv(id) { await api(`/api/admin/providers/${id}`,'DELETE'); loadDashboard(); }
+
+    loadDashboard();
+  </script>
+</body>
+</html>
